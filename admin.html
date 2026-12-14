@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin - Chakula Chap Chap</title>
+<style>
+body{font-family:Arial;background:#111;color:white;margin:0;padding:15px}
+h1{color:#ff6600;text-align:center}
+.card{background:#222;padding:15px;border-radius:12px;margin:15px auto;max-width:500px}
+input,select{width:100%;padding:12px;margin:5px 0;border-radius:8px;border:none;box-sizing:border-box}
+button{width:100%;padding:12px;border:none;border-radius:8px;font-weight:bold;font-size:16px;margin-top:5px}
+.green{background:#25D366;color:white}
+.orange{background:#ff6600;color:white}
+.red{background:red;color:white}
+.order{background:#333;padding:12px;border-radius:10px;margin:10px 0}
+</style>
+</head>
+<body>
+
+<div id="login" class="card">
+<h1>🔒 ADMIN LOGIN</h1>
+<p style="text-align:center">Ingia kuona order</p>
+<input id="pass" type="password" placeholder="Password">
+<button class="orange" onclick="ingia()">INGIA</button>
+<p style="text-align:center;color:#888">Password ya kwanza ni: <b>1234</b></p>
+</div>
+
+<div id="main" style="display:none">
+<h1>🍔 ADMIN PANEL</h1>
+<p style="text-align:center">Karibu Mzee, hapa ndio una-control kila kitu</p>
+
+<div class="card">
+<h3>📦 ORDER MPYA</h3>
+<div id="orders"></div>
+<button class="red" onclick="futaZote()">FUTA ORDER ZOTE</button>
+</div>
+
+<div class="card">
+<h3>➕ ONGEZA CHAKULA KIPYA</h3>
+<input id="jinaChakula" placeholder="Jina la chakula - mfano Pilau">
+<input id="bei" placeholder="Bei - mfano 6000" type="number">
+<input id="maelezo" placeholder="Maelezo - mfano Wali + Nyama">
+<button class="green" onclick="ongezaChakula()">ONGEZA CHAKULA</button>
+<p id="msg"></p>
+</div>
+
+<div class="card">
+<h3>🍽️ MENU YAKO SASA</h3>
+<div id="menu"></div>
+</div>
+
+<button class="orange" onclick="toka()">TOKA</button>
+</div>
+
+<script>
+// DATA - inahifadhiwa kwenye sim/computer yako
+let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+let menu = JSON.parse(localStorage.getItem('menu') || '[{"jina":"Burger Kali","bei":8000,"maelezo":"Nyama, cheese"},{"jina":"Chipsi Mayai","bei":5000,"maelezo":"Chipsi + mayai 2"},{"jina":"Wali Biryani","bei":7000,"maelezo":"Wali + kuku"}]');
+
+function ingia(){
+  let p = document.getElementById('pass').value;
+  if(p == "1234"){
+    document.getElementById('login').style.display = "none";
+    document.getElementById('main').style.display = "block";
+    onyesha();
+  } else {
+    alert("Password si sahihi! Jaribu 1234");
+  }
+}
+function toka(){ location.reload(); }
+
+function onyesha(){
+  // Onyesha Orders
+  let o = document.getElementById('orders');
+  if(orders.length == 0){
+    o.innerHTML = "<p>Hakuna order bado. Order zitatokea hapa mteja akibonyeza AGIZA.</p>";
+  } else {
+    o.innerHTML = "";
+    orders.forEach((x, i) => {
+      o.innerHTML += `<div class="order"><b>${x.chakula}</b><br>Jina: ${x.jina}<br>Simu: ${x.simu}<br>Mtaa: ${x.mtaa}<br><small>${x.muda}</small><br><button class="green" onclick="maliza(${i})">✅ NIMEMALIZA HII</button></div>`;
+    });
+  }
+  // Onyesha Menu
+  let m = document.getElementById('menu');
+  m.innerHTML = "";
+  menu.forEach((x, i) => {
+    m.innerHTML += `<div class="order">${x.jina} - Tsh ${x.bei}<br><small>${x.maelezo}</small><br><button class="red" onclick="futaChakula(${i})">FUTA</button></div>`;
+  });
+}
+function maliza(i){ orders.splice(i,1); localStorage.setItem('orders', JSON.stringify(orders)); onyesha(); }
+function futaZote(){ if(confirm("Futa order zote?")){ orders=[]; localStorage.setItem('orders', JSON.stringify(orders)); onyesha(); } }
+function ongezaChakula(){
+  let j = document.getElementById('jinaChakula').value;
+  let b = document.getElementById('bei').value;
+  let e = document.getElementById('maelezo').value;
+  if(!j || !b){ alert("Jaza jina na bei!"); return; }
+  menu.push({jina:j, bei:b, maelezo:e});
+  localStorage.setItem('menu', JSON.stringify(menu));
+  document.getElementById('msg').innerHTML = "✅ " + j + " kimeongezwa!";
+  document.getElementById('jinaChakula').value=""; document.getElementById('bei').value=""; document.getElementById('maelezo').value="";
+  onyesha();
+}
+function futaChakula(i){ menu.splice(i,1); localStorage.setItem('menu', JSON.stringify(menu)); onyesha(); }
+</script>
+
+</body>
+</html>
